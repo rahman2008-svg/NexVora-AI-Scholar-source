@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexVora AI Scholar: open book with graduation cap (adaptive icon foreground, 108dp safe zone) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+  <!-- left page -->
+  <path android:pathData="M54,74 C46,68 36,66 28,68 L28,50 C36,48 46,50 54,56 Z">
+    <aapt:attr name="android:fillColor">
+      <gradient android:startX="28" android:startY="50" android:endX="54" android:endY="74"
+          android:startColor="#00D5FF" android:endColor="#702CFF"/>
+    </aapt:attr>
+  </path>
+  <!-- right page -->
+  <path android:pathData="M54,74 C62,68 72,66 80,68 L80,50 C72,48 62,50 54,56 Z">
+    <aapt:attr name="android:fillColor">
+      <gradient android:startX="54" android:startY="50" android:endX="80" android:endY="74"
+          android:startColor="#A855F7" android:endColor="#00D5FF"/>
+    </aapt:attr>
+  </path>
+  <!-- cap board -->
+  <path android:fillColor="#FFFFFF" android:pathData="M54,26 L76,36 L54,46 L32,36 Z"/>
+  <!-- cap base -->
+  <path android:fillColor="#E4DAFF" android:pathData="M40,41 L40,48 C46,52 62,52 68,48 L68,41 L54,47 Z"/>
+  <!-- tassel -->
+  <path android:fillColor="#00D5FF" android:pathData="M74,37 L76,37 L76,47 L74,47 Z"/>
+</vector>

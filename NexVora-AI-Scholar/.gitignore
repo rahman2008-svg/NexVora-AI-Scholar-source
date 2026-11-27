@@ -1,0 +1,10 @@
+.DS_Store
+*.iml
+.gradle/
+build/
+local.properties
+.idea/
+*.jks
+*.keystore
+captures/
+.externalNativeBuild/

@@ -1,0 +1,12 @@
+NexVora AI Scholar
+Copyright (c) 2026 NexVora Lab's Ofc. All Rights Reserved.
+
+This product includes software developed by Google LLC
+(Copyright 2025 Google LLC), licensed under the Apache License, Version 2.0.
+The full licence text is in the LICENSE file. NexVora Lab's Ofc has modified
+this software (rebranding, new user interface, local study features).
+Original copyright headers are retained in the source files.
+
+Third-party libraries (AndroidX, Jetpack Compose, LiteRT-LM, Room, Hilt,
+PdfBox-Android, and others) are used under their own open-source licences.
+Downloadable AI models are third-party works with separate licences.

@@ -1,0 +1,65 @@
+name: Build NexVora AI Scholar APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to publish the GitHub Release asset
+
+jobs:
+  build:
+    name: Test, build debug APK, publish release
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./Android/src
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform 37
+        run: yes | sdkmanager "platforms;android-37.0" "build-tools;37.0.0" || true
+
+      - name: Set up Gradle (with caching)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Rename APK
+        run: |
+          APK=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          cp "$APK" NexVora-AI-Scholar.apk
+          ls -l NexVora-AI-Scholar.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NexVora-AI-Scholar
+          path: Android/src/NexVora-AI-Scholar.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-build${{ github.run_number }}
+          name: NexVora AI Scholar 1.0.0 (build ${{ github.run_number }}, debug-signed)
+          body: |
+            Debug-signed APK built by GitHub Actions. This is NOT a Play Store production release.
+          files: Android/src/NexVora-AI-Scholar.apk

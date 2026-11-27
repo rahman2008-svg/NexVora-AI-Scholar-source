@@ -27,32 +27,51 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
       - name: Setup JDK 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
 
-      - name: Configure Android SDK
+      - name: Accept Android SDK Licenses
         run: |
-          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          test -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
 
-      - name: Install Android SDK
+      - name: Install Android 17 SDK Platform
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
-            "platforms;android-37"
+            "platforms;android-37.0" \
+            "build-tools;37.0.0"
+
+      - name: Fix Android 37 Platform Directory
+        run: |
+          set -e
+          PLATFORM="$ANDROID_HOME/platforms"
+
+          test -f "$PLATFORM/android-37.0/android.jar"
+
+          if [ -e "$PLATFORM/android-37" ] || [ -L "$PLATFORM/android-37" ]; then
+            rm -rf "$PLATFORM/android-37"
+          fi
+
+          ln -s android-37.0 "$PLATFORM/android-37"
+
+          ls -la "$PLATFORM"
+          test -f "$PLATFORM/android-37/android.jar"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Verify Project
         run: |
+          set -e
           test -f gradlew
           test -f settings.gradle.kts
           test -f app/build.gradle.kts
@@ -70,8 +89,15 @@ jobs:
         run: |
           set -e
           mkdir -p release
-          APK=$(find app/build/outputs/apk/debug -name "*.apk" -type f | head -n 1)
-          test -n "$APK"
+
+          APK=$(find app/build/outputs/apk/debug \
+            -type f -name "*.apk" | head -n 1)
+
+          if [ -z "$APK" ]; then
+            echo "APK NOT FOUND"
+            exit 1
+          fi
+
           cp "$APK" release/NexVora-AI-Scholar.apk
           test -s release/NexVora-AI-Scholar.apk
           ls -lh release/NexVora-AI-Scholar.apk
@@ -90,11 +116,14 @@ jobs:
           tag_name: v1.0.0-build${{ github.run_number }}
           name: NexVora AI Scholar 1.0.0 Build ${{ github.run_number }}
           body: |
-            NexVora AI Scholar Android APK.
+            NexVora AI Scholar
+
             Version: 1.0.0
+            Platform: Android
             Build: ${{ github.run_number }}
             Signing: Debug signed.
-            Not a Play Store production release.
+
+            This is not a Play Store production-signed APK.
           files: Android/src/release/NexVora-AI-Scholar.apk
           make_latest: true
           draft: false
